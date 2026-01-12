@@ -1,98 +1,108 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { Image } from "expo-image";
+import { Link } from "expo-router";
+import { useState } from "react";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+// Sample images for demo
+const IMAGES = [
+  "https://picsum.photos/seed/1/800/600",
+  "https://picsum.photos/seed/2/800/600",
+  "https://picsum.photos/seed/3/800/600",
+  "https://picsum.photos/seed/4/800/600",
+  "https://picsum.photos/seed/5/800/600",
+  "https://picsum.photos/seed/6/800/600",
+  "https://picsum.photos/seed/7/800/600",
+  "https://picsum.photos/seed/8/800/600",
+];
 
-export default function HomeScreen() {
+export default function Index() {
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+    <ScrollView
+      style={styles.scrollView}
+      contentContainerStyle={styles.scrollViewContent}
+      contentInsetAdjustmentBehavior="automatic"
+    >
+      <Text style={styles.header}>Zoom Transition Demo</Text>
+      <Text style={styles.subtitle}>
+        Tap an image to enter detail page, then try scrolling in the ScrollView
+      </Text>
+      <View style={styles.grid}>
+        {IMAGES.map((_, index) => (
+          <Thumbnail key={index} index={index} />
+        ))}
+      </View>
+    </ScrollView>
+  );
+}
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+function Thumbnail({ index }: { index: number }) {
+  const [size, setSize] = useState<{ width: number; height: number } | null>(
+    null
+  );
+  return (
+    <Link
+      href={
+        `/detail/${index}?width=${size?.width ?? ""}&height=${
+          size?.height ?? ""
+        }` as any
+      }
+      asChild
+    >
+      <Pressable style={styles.thumbnail}>
+        <Link.AppleZoom>
+          <Image
+            source={IMAGES[index % IMAGES.length]}
+            style={styles.thumbnailImage}
+            onLoad={(e) =>
+              setSize({ width: e.source.width, height: e.source.height })
+            }
+          />
+        </Link.AppleZoom>
+        <Text style={styles.photoLabel}>Photo {index + 1}</Text>
+      </Pressable>
+    </Link>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+  scrollView: {
+    flex: 1,
+    backgroundColor: "#fff",
   },
-  stepContainer: {
-    gap: 8,
+  scrollViewContent: {
+    padding: 16,
+  },
+  header: {
+    fontSize: 28,
+    fontWeight: "bold",
+    color: "#1a1a2e",
     marginBottom: 8,
+    marginTop: 60,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  subtitle: {
+    fontSize: 14,
+    color: "#666",
+    marginBottom: 24,
+  },
+  grid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 16,
+    justifyContent: "center",
+  },
+  thumbnail: {
+    width: 170,
+    aspectRatio: 1,
+  },
+  thumbnailImage: {
+    width: "100%",
+    height: "100%",
+    borderRadius: 12,
+  },
+  photoLabel: {
+    textAlign: "center",
+    marginTop: 8,
+    fontSize: 14,
+    color: "#333",
   },
 });
