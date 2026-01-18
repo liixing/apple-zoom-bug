@@ -1,7 +1,12 @@
 import { Image } from "expo-image";
-import { useLocalSearchParams } from "expo-router";
-import { useMemo } from "react";
 import {
+  Link,
+  useLocalSearchParams,
+  usePreventZoomTransitionDismissal,
+} from "expo-router";
+import { useMemo, useState } from "react";
+import {
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -26,6 +31,15 @@ export default function DetailPage() {
   const index = params.id ? parseInt(params.id as string, 10) : 0;
   const imageSource = IMAGES[index % IMAGES.length];
   const windowDimensions = useWindowDimensions();
+  const [shouldPrevent, setShouldPrevent] = useState(false);
+
+  usePreventZoomTransitionDismissal(
+    shouldPrevent
+      ? undefined
+      : {
+          unstable_dismissalBoundsRect: { minX: 0, minY: 0 },
+        }
+  );
 
   // Compute the size to fit within the window while maintaining aspect ratio
   const computedSize = useMemo(() => {
@@ -47,6 +61,9 @@ export default function DetailPage() {
     <ScrollView
       style={styles.container}
       contentContainerStyle={styles.contentContainer}
+      onScroll={(event) => {
+        setShouldPrevent(event.nativeEvent.contentOffset.y > 1);
+      }}
     >
       {/* The zoom target - the image */}
       <View style={{ ...computedSize }}>
@@ -60,11 +77,22 @@ export default function DetailPage() {
           This is a detail page for reproducing the Zoom Transition Bug.
         </Text>
         <Text style={styles.instruction}>
-          👆 Try scrolling down the ScrollView, you will notice the page exits unexpectedly.
+          👆 Try scrolling down the ScrollView, you will notice the page exits
+          unexpectedly.
         </Text>
         <Text style={styles.instruction}>
-          This is caused by a gesture conflict between iOS 18 zoom transition API and ScrollView.
+          This is caused by a gesture conflict between iOS 18 zoom transition
+          API and ScrollView.
         </Text>
+
+        {/* Button to navigate to another page with ScrollView */}
+        <Link href={`/detail/content?photoId=${index}` as any} asChild>
+          <Pressable style={styles.button}>
+            <Text style={styles.buttonText}>
+              Go to Content Page (Normal Navigation)
+            </Text>
+          </Pressable>
+        </Link>
 
         {/* Add more content to make it scrollable */}
         {Array.from({ length: 20 }, (_, i) => (
@@ -138,5 +166,17 @@ const styles = StyleSheet.create({
     color: "#666",
     lineHeight: 20,
   },
+  button: {
+    backgroundColor: "#3498db",
+    paddingVertical: 16,
+    paddingHorizontal: 24,
+    borderRadius: 12,
+    marginVertical: 16,
+    alignItems: "center",
+  },
+  buttonText: {
+    color: "#fff",
+    fontSize: 16,
+    fontWeight: "600",
+  },
 });
-
